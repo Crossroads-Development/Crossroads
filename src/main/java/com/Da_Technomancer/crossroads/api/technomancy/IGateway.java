@@ -16,6 +16,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.ChunkPos;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.Vec3;
+import net.neoforged.neoforge.entity.PartEntity;
 
 import javax.annotation.Nullable;
 
@@ -77,6 +78,9 @@ public interface IGateway extends IInfoTE{
 	 */
 	static void teleportEntityTo(Entity e, ServerLevel target, double posX, double posY, double posZ, float yawRotation, @Nullable GatewayAddress receivingAddress){
 		//Moves an entity to any position in any dimension
+		if(e instanceof PartEntity<?>){
+			return;
+		}
 
 		if(e instanceof ServerPlayer play){
 			//Based on TeleportCommand
@@ -106,6 +110,9 @@ public interface IGateway extends IInfoTE{
 				e.moveTo(posX, posY, posZ, e.getViewYRot(1) + yawRotation, e.getViewXRot(1));
 				e.setYHeadRot(prevHeadYaw + yawRotation);
 			}else{
+				if(!e.canChangeDimensions(e.level(), target)){
+					return;
+				}
 				//We clone the entity, and delete the original
 				e.unRide();
 				Entity entity = e;
@@ -141,7 +148,7 @@ public interface IGateway extends IInfoTE{
 		if(!CRConfig.allowGateway.get()){
 			return false;
 		}
-		if(!(e instanceof Player) && !CRConfig.allowGatewayEntities.get() || e instanceof EntityGhostMarker){
+		if(!(e instanceof Player) && !CRConfig.allowGatewayEntities.get() || e instanceof EntityGhostMarker || e instanceof PartEntity<?>){
 			return false;
 		}
 
